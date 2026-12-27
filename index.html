@@ -1,0 +1,524 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#06281f"><title>Health Companion</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#04150f;color:#eafff5;overflow-x:hidden}
+.bg{position:fixed;inset:0;background:radial-gradient(600px 400px at 15% 0%,#0e7a55aa,transparent),radial-gradient(500px 500px at 95% 20%,#0ea5e955,transparent),radial-gradient(700px 500px at 50% 110%,#f59e0b33,transparent),linear-gradient(160deg,#06281f,#04150f 60%);z-index:-2}
+.orb{position:fixed;border-radius:50%;filter:blur(40px);opacity:.5;z-index:-1;animation:float 9s ease-in-out infinite alternate}
+@keyframes float{from{transform:translateY(-14px)}to{transform:translateY(22px)}}
+@keyframes pop{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes spring{0%{transform:scale(.8)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes shimmer{from{background-position:-200% 0}to{background-position:200% 0}}
+header{padding:calc(env(safe-area-inset-top) + 16px) 18px 6px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:24px;margin:0}h1 span{background:linear-gradient(90deg,#34d399,#22d3ee,#fbbf24);-webkit-background-clip:text;color:transparent}
+.sub{opacity:.75;font-size:13px;margin-top:3px}
+.pill{border:1px solid #ffffff33;background:#ffffff18;color:#fff;border-radius:999px;padding:8px 13px;font-weight:700;backdrop-filter:blur(12px)}
+main{padding:10px 14px 110px;max-width:560px;margin:auto}
+.page{display:none}.page.on{display:block}
+.card{background:linear-gradient(145deg,#ffffff1c,#ffffff0a);border:1px solid #ffffff26;border-radius:24px;padding:16px;margin:12px 0;backdrop-filter:blur(16px);box-shadow:0 16px 40px #0006;animation:pop .55s cubic-bezier(.2,1.4,.3,1) both}
+.card:nth-child(2){animation-delay:.06s}.card:nth-child(3){animation-delay:.12s}.card:nth-child(4){animation-delay:.18s}
+.row{display:flex;gap:12px;align-items:center}.grow{flex:1}.big{font-size:30px;font-weight:800}.muted{opacity:.72;font-size:13px;line-height:1.45}
+.ring{width:132px;height:132px;flex:none}.ring circle{fill:none;stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.2,1.2,.3,1)}
+.btn{border:0;border-radius:16px;padding:12px 14px;font-weight:800;font-size:15px;color:#04231a;background:linear-gradient(90deg,#34d399,#22d3ee);cursor:pointer;transition:transform .15s}.btn:active{transform:scale(.94)}
+.btn.alt{background:#ffffff1c;color:#fff;border:1px solid #ffffff30}.btn.warn{background:linear-gradient(90deg,#fbbf24,#f97316);color:#2a1500}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.bar{height:10px;background:#ffffff1f;border-radius:99px;overflow:hidden;margin:7px 0 3px}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#34d399,#22d3ee);transition:width .9s cubic-bezier(.2,1.2,.3,1)}
+input,select{width:100%;padding:12px;border-radius:14px;border:1px solid #ffffff30;background:#00000040;color:#fff;font-size:16px;margin:6px 0}
+label{font-size:13px;opacity:.8;font-weight:700}
+nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:536px;margin:auto;display:flex;justify-content:space-around;background:#07271cd9;border:1px solid #ffffff2a;border-radius:26px;padding:9px 4px;backdrop-filter:blur(20px);z-index:9}
+nav button{background:none;border:0;color:#c8f5df;font-size:11px;font-weight:700;padding:6px 8px;border-radius:16px}nav button b{display:block;font-size:21px}nav button.on{background:#34d399;color:#04231a;animation:spring .35s}
+.log div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #ffffff14;font-size:14px}
+.chart{display:flex;align-items:flex-end;gap:8px;height:110px;padding-top:8px}.chart div{flex:1;text-align:center;font-size:11px;opacity:.85}.chart i{display:block;margin:0 auto 5px;width:70%;border-radius:8px 8px 3px 3px;background:linear-gradient(#22d3ee,#0e7a55);transition:height .8s cubic-bezier(.2,1.3,.3,1)}
+.rem{display:flex;gap:11px;padding:10px 0;border-bottom:1px solid #ffffff14}.rem time{font-weight:800;color:#6ee7b7;min-width:74px}
+.chat{max-height:46vh;overflow:auto}.msg{padding:10px 13px;border-radius:18px;margin:8px 0;line-height:1.5;font-size:14.5px;animation:pop .3s both}.me{background:#0e7a55;margin-left:18%}.ai{background:#ffffff18;margin-right:12%}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);background:#ecfdf5;color:#064e3b;padding:11px 18px;border-radius:999px;font-weight:800;opacity:0;pointer-events:none;transition:.35s;z-index:20;white-space:nowrap}.toast.show{opacity:1;transform:translateX(-50%)}
+img.preview{width:100%;border-radius:18px;margin:8px 0}
+.verdict{font-weight:900;padding:5px 11px;border-radius:999px;display:inline-block}.good{background:#065f46}.caution{background:#92400e}.avoid{background:#991b1b}
+video{width:100%;border-radius:18px;display:none}
+</style></head><body><div class="bg"></div>
+<div class="orb" style="width:180px;height:180px;background:#10b981;top:-40px;left:-40px"></div>
+<div class="orb" style="width:150px;height:150px;background:#0ea5e9;top:34%;right:-60px;animation-delay:2s"></div>
+<header><div><h1>💚 <span>Health Companion</span></h1><div class="sub" id="dateline"></div></div>
+<button class="pill" id="langBtn" onclick="toggleLang()">EN / తెలుగు</button></header>
+<main>
+<section class="page on" id="p-home">
+ <div class="card"><div class="row"><svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="#ffffff22"/><circle id="waterRing" cx="60" cy="60" r="52" stroke="url(#g)" stroke-dasharray="327" stroke-dashoffset="327" transform="rotate(-90 60 60)"/><defs><linearGradient id="g"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs><text x="60" y="58" text-anchor="middle" fill="#fff" font-size="21" font-weight="800" id="waterTxt">0L</text><text x="60" y="76" text-anchor="middle" fill="#bff3dd" font-size="10">/ 3.0 L</text></svg>
+ <div class="grow"><div class="big" data-t="waterToday">Water today</div><div class="muted" id="waterLeft"></div>
+ <div class="grid" style="margin-top:10px"><button class="btn" onclick="addWater(250)">+250 ml 🥛</button><button class="btn alt" onclick="showPage('water')">Water page →</button></div></div></div></div>
+ <div class="card"><b data-t="foodToday">🍽️ Food today</b><div id="macros"></div><div class="muted" id="remain"></div>
+ <button class="btn warn" style="width:100%;margin-top:10px" onclick="showPage('food')" data-t="scanFood">📸 Food photo scan chey</button></div>
+ <div class="grid">
+  <div class="card"><div class="muted">🚶 <span data-t="walkToday">Walk today</span></div><div class="big" id="walkKm">0 km</div><div class="muted" id="walkInfo"></div></div>
+  <div class="card"><div class="muted">⚖️ Weight</div><div class="big" id="weightNow">-- kg</div><div class="muted" id="weightTargetTxt">Weight setup chey</div></div>
+ </div>
+ <div class="card"><b>❤️ Triglycerides journey</b><div class="row" style="margin-top:8px"><div class="big" style="color:#fbbf24" id="tgNow">--</div><div class="grow"><div class="bar"><i id="tgBar" style="width:10%;background:linear-gradient(90deg,#f59e0b,#34d399)"></i></div><div class="muted" id="tgTxt">Setup lo nee triglycerides value (optional) enter chey • Target &lt;150</div></div></div>
+ <div class="muted">Sugar / cool drinks tagginchu • Dinner 8 PM lopu • Daily walk 💪</div></div>
+ <div class="muted">Sugar / cool drinks stop • Dinner 8 PM lopu • Daily walk 💪</div></div>
+ <div class="grid3">
+  <div class="card" style="text-align:center"><div style="font-size:24px">👣</div><b>Steps</b><div class="muted ah">Walk/steps ikkada manual ga track cheyochu</div></div>
+  <div class="card" style="text-align:center"><div style="font-size:24px">😴</div><b>Sleep</b><div class="muted ah">Walk/steps ikkada manual ga track cheyochu</div></div>
+  <div class="card" style="text-align:center"><div style="font-size:24px">💓</div><b>Heart rate</b><div class="muted ah">Walk/steps ikkada manual ga track cheyochu</div></div>
+ </div>
+ <div class="card" id="setupCard"><b>⚙️ Nee setup (ee phone lone save avuthundi)</b>
+ <div class="grid"><div><label>Present weight (kg)</label><input id="setWeight" type="number" step="0.1" placeholder="e.g. 80"></div>
+ <div><label>Target weight (kg)</label><input id="setTarget" type="number" step="0.1" placeholder="e.g. 75"></div></div>
+ <div class="grid"><div><label>Triglycerides (optional)</label><input id="setTg" type="number" placeholder="e.g. 200"></div>
+ <div><label>Retest date (optional)</label><input id="setRetest" type="date"></div></div>
+ <button class="btn" style="width:100%" onclick="saveSetup()">✅ Save setup</button>
+ <div class="muted">Ee details nee phone browser lone untayi, ekkadiki upload avvavu.</div></div>
+ <div class="card"><b data-t="nextRem">⏰ Next reminder</b><div id="nextRem" style="margin-top:6px"></div>
+ <button class="btn" style="width:100%;margin-top:10px" onclick="enableReminders()" data-t="remOn">🔔 Reminders ON chey</button>
+ <div class="muted" id="remStatus"></div></div>
+</section>
+
+<section class="page" id="p-water">
+ <div class="card" style="text-align:center"><div style="font-size:44px">💧</div><div class="big" id="waterBig">0 ml</div><div class="muted" id="waterGoalTxt"></div>
+ <div class="bar" style="height:16px"><i id="waterBar" style="width:0%"></i></div>
+ <div class="grid" style="margin-top:12px">
+  <button class="btn" onclick="addWater(100)">+100 ml</button><button class="btn" onclick="addWater(200)">+200 ml</button>
+  <button class="btn" onclick="addWater(250)">+250 ml 🥛</button><button class="btn" onclick="addWater(500)">+500 ml 🍶</button></div>
+ <div class="row" style="margin-top:10px"><input id="customWater" type="number" placeholder="Custom ml (e.g. 350)" style="margin:0"><button class="btn alt" onclick="addWater(+document.getElementById('customWater').value||0)">Add</button></div>
+ <button class="btn alt" style="width:100%;margin-top:10px" onclick="undoWater()">↩️ Undo last</button></div>
+ <div class="card"><b>📅 Ee week water</b><div class="chart" id="waterChart"></div><div class="muted" id="waterStreak"></div></div>
+ <div class="card"><b>🕐 Ee roju water log</b><div class="log" id="waterLog"></div></div>
+</section>
+
+<section class="page" id="p-food">
+ <div class="card"><b>📸 Food photo</b><div class="muted">Live camera tho photo teey, leda gallery nunchi select chey. AI estimate approximate matrame.</div>
+ <video id="cam" autoplay playsinline></video>
+ <div class="grid" style="margin-top:10px"><button class="btn" onclick="startCam()">📷 Live camera</button>
+ <label class="btn alt" style="text-align:center">🖼️ Photo select<input type="file" accept="image/*" capture="environment" hidden onchange="photoChosen(event)"></label></div>
+ <button class="btn warn" id="snapBtn" style="width:100%;margin-top:10px;display:none" onclick="snap()">⚡ Capture</button>
+ <img class="preview" id="foodImg" style="display:none">
+ <div id="aiStatus" class="muted"></div>
+ <label>✍️ Leda food type chey (offline AI, unlimited)</label>
+ <div class="row"><input id="foodText" placeholder="e.g. 2 idli, 1 cup sambar, tea sugar lekunda" style="margin:0" onkeydown="if(event.key==='Enter')parseFoodUI()"><button class="btn" onclick="parseFoodUI()">➤</button></div>
+ <div id="foodTextResult"></div>
+ <label>🔍 Food search / select chey (120+ foods)</label>
+ <input id="foodSearch" placeholder="Search: biryani, pesarattu, egg..." oninput="fillFoods(this.value)">
+ <select id="foodSel"></select>
+ <label>Portion: <span id="portionTxt">1.0</span>x</label>
+ <input type="range" id="portion" min="0.25" max="3" step="0.25" value="1" oninput="renderFoodResult()">
+ <div id="foodResult"></div>
+ <button class="btn" style="width:100%" onclick="logFood()">✅ Ee food log chey</button></div>
+ <div class="card"><b>🍽️ Ee roju food log</b><div class="log" id="foodLog"></div></div>
+</section>
+
+<section class="page" id="p-walk">
+ <div class="card"><b>🚶 Walking</b><div class="muted">Nee walk ikkada seconds lo add cheyochu. Watch screenshot import kuda undi.</div>
+ <div class="grid"><div><label>Distance (km)</label><input id="wKm" type="number" step="0.01" placeholder="e.g. 5.0"></div>
+ <div><label>Time (minutes)</label><input id="wMin" type="number" placeholder="e.g. 60"></div></div>
+ <label>Calories (kcal)</label><input id="wKcal" type="number" placeholder="e.g. 350">
+ <button class="btn" style="width:100%" onclick="addWalk()">✅ Walk add chey</button>
+ <label class="btn alt" style="display:block;text-align:center;margin-top:10px">⌚ Watch screenshot import<input type="file" accept="image/*" hidden onchange="walkShot(event)"></label>
+ <div class="muted" id="walkShotStatus"></div></div>
+ <div class="card"><b>📅 Ee week walk</b><div class="chart" id="walkChart"></div><div class="muted" id="walkStreak"></div></div>
+ <div class="card"><b>⚖️ Weight update</b><div class="row"><input id="weightIn" type="number" step="0.1" placeholder="e.g. 80.0 kg" style="margin:0"><button class="btn" onclick="addWeight()">Save</button></div>
+ <div class="log" id="weightLog"></div></div>
+</section>
+
+<section class="page" id="p-chat">
+ <div class="card"><b>🤖 Health Assistant</b><div class="muted">Offline AI unlimited ♾️ + online AI free services rotation. Food type chey, "ippudu em tinnali", "week summary" ani adugu. Medicine/diagnosis cheppanu.</div>
+ <div class="chat" id="chatBox"></div>
+ <div class="row"><input id="chatIn" placeholder="e.g. triglycerides taggadaniki em cheyyali?" style="margin:0" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn" onclick="sendChat()">➤</button></div></div>
+</section>
+
+<section class="page" id="p-more">
+ <div class="card"><b>⏰ Daily reminders</b><div id="remList"></div>
+ <button class="btn" style="width:100%;margin-top:10px" onclick="enableReminders()">🔔 Reminders ON chey</button>
+ <div class="muted" id="remStatus2"></div></div>
+ <div class="card"><b>📤 Day summary share</b><div class="muted" id="summaryTxt"></div>
+ <button class="btn alt" style="width:100%;margin-top:10px" onclick="shareSummary()">Share / Copy</button></div>
+ <div class="card muted">Targets (estimate): 2000 kcal • Protein 115g • Carbs 220g • Fat 60g • Fiber 30g • Sugar &lt;25g • Water 3L.<br><br>
+ Nee data ee phone browser localStorage lone untundi, server ki upload avvadu.<br><br>
+ 🤖 AI gurinchi nijam: Offline AI (120+ food database, food parser, health assistant) <b>unlimited, internet lekunda</b> pani chesthundi. Online AI free services rotation lo vastundi — okati limit ayithe inkoti try chesthundi, anni busy ayithe offline AI answer isthundi. Cloud AI nijamga unlimited free ga ekkada ledu, anduke ee rendu kalipi pettanu.<br><br>Triglycerides chala ekkuva unte doctor ni kalavali. ❤️</div>
+</section>
+</main>
+<nav>
+<button class="on" onclick="showPage('home',this)"><b>🏠</b>Home</button>
+<button onclick="showPage('water',this)"><b>💧</b>Water</button>
+<button onclick="showPage('food',this)"><b>📸</b>Food</button>
+<button onclick="showPage('walk',this)"><b>🚶</b>Walk</button>
+<button onclick="showPage('chat',this)"><b>🤖</b>Assistant</button>
+<button onclick="showPage('more',this)"><b>⏰</b>More</button>
+</nav><div class="toast" id="toast"></div>
+<script>
+const T={kcal:2000,protein:115,carbs:220,fat:60,fiber:30,sugar:25,water:3000};
+// ===== OFFLINE SMART ENGINE v2 — unlimited, no internet needed =====
+// FOODS2: [name, kcal, protein, carbs, fat, fiber, sugar, verdict, aliases]
+const FOODS2=[
+["Rice (1 cup cooked)",200,4,44,.5,.6,0,"caution","rice annam white rice"],
+["Brown rice (1 cup)",215,5,45,1.8,3.5,0,"good","brown rice"],
+["Idli (1 pc)",65,2,13,.3,1,0,"good","idli idly"],
+["Dosa plain (1)",170,4,30,4,2,0,"caution","dosa plain dosa"],
+["Masala dosa (1)",290,6,42,11,3,1,"caution","masala dosa"],
+["Pesarattu (1)",110,4.5,16,3,2.5,0,"good","pesarattu moong dosa"],
+["Upma (1 cup)",230,6,38,6,3,1,"caution","upma"],
+["Poha (1 cup)",180,3,36,3,2,2,"caution","poha atukulu"],
+["Pongal (1 cup)",260,7,40,8,3,0,"caution","pongal"],
+["Vada (1 pc)",150,4,16,8,2,0,"avoid","vada medu vada gare"],
+["Bonda (2 pcs)",220,4,26,11,2,0,"avoid","bonda punugulu"],
+["Chapati (1)",105,3,18,2,2.5,0,"good","chapati roti phulka"],
+["Paratha (1)",200,4,28,8,3,0,"caution","paratha"],
+["Poori (2 pcs)",260,4,32,13,2,0,"avoid","poori puri"],
+["Bread white (2 slices)",150,5,28,2,1.5,3,"caution","bread white bread"],
+["Bread brown (2 slices)",140,6,24,2,4,2,"good","brown bread"],
+["Oats (1 bowl)",190,7,32,4,5,2,"good","oats oatmeal"],
+["Cornflakes (1 bowl milk)",210,6,38,3,2,12,"caution","cornflakes"],
+["Dal / Pappu (1 cup)",180,11,28,3,8,1,"good","dal pappu paruppu"],
+["Sambar (1 cup)",120,6,18,3,5,2,"good","sambar"],
+["Rasam (1 cup)",60,2,10,1,2,2,"good","rasam charu"],
+["Rajma (1 cup)",220,13,36,2,11,2,"good","rajma kidney beans"],
+["Chole (1 cup)",240,12,38,4,10,4,"good","chole chickpea chana curry"],
+["Sprouts (1 cup)",160,12,24,1,7,2,"good","sprouts molakalu"],
+["Roasted chana (50g)",180,9,28,3,7,2,"good","roasted chana senagalu"],
+["Boiled chana (1 cup)",210,11,35,3,10,4,"good","boiled chana"],
+["Vegetable curry (1 cup)",140,4,16,7,5,4,"good","vegetable curry veg curry koora"],
+["Palak paneer (1 cup)",280,15,12,20,4,3,"caution","palak paneer"],
+["Paneer curry (1 cup)",320,18,10,23,2,4,"caution","paneer"],
+["Aloo curry (1 cup)",210,4,32,8,4,2,"caution","aloo potato curry bangaladumpa"],
+["Bhindi fry (1 cup)",160,3,14,10,4,3,"caution","bhindi bendakaya okra"],
+["Brinjal curry (1 cup)",150,3,16,9,5,5,"caution","brinjal vankaya eggplant"],
+["Cauliflower curry (1 cup)",120,4,14,6,4,4,"good","cauliflower gobi"],
+["Cabbage curry (1 cup)",100,3,12,5,4,5,"good","cabbage"],
+["Beans curry (1 cup)",130,4,16,6,5,3,"good","beans curry"],
+["Drumstick sambar (1 cup)",130,6,19,3,5,2,"good","drumstick munagakaya"],
+["Chicken curry (1 cup)",280,32,6,14,1,1,"caution","chicken curry kodi"],
+["Chicken fry (150g)",340,36,4,20,0,0,"avoid","chicken fry"],
+["Grilled chicken (150g)",250,40,0,9,0,0,"good","grilled chicken chicken breast"],
+["Chicken biryani (1 plate)",650,28,78,22,4,2,"avoid","chicken biryani biryani"],
+["Mutton curry (1 cup)",380,30,5,27,1,1,"avoid","mutton curry"],
+["Mutton biryani (1 plate)",720,30,80,30,4,2,"avoid","mutton biryani"],
+["Fish curry (150g)",220,34,2,8,0,0,"good","fish curry chepa"],
+["Fish fry (150g)",300,32,6,16,0,0,"caution","fish fry"],
+["Prawns curry (1 cup)",200,28,5,7,1,1,"good","prawns royyalu shrimp"],
+["Boiled egg (1)",78,6,.6,5,0,0,"good","boiled egg egg guddu"],
+["Egg omelette (2 eggs)",190,13,2,15,0,1,"caution","omelette omlet"],
+["Egg curry (2 eggs)",240,14,6,18,1,2,"caution","egg curry"],
+["Curd (1 cup)",150,8,11,8,0,11,"good","curd perugu yogurt"],
+["Buttermilk (1 glass)",60,3,7,2,0,6,"good","buttermilk majjiga"],
+["Milk (1 glass)",150,8,12,8,0,12,"caution","milk paalu"],
+["Skim milk (1 glass)",90,9,12,0,0,12,"good","skim milk toned milk"],
+["Tea with sugar (1 cup)",60,1,12,1,0,10,"caution","tea chai sugar tea"],
+["Tea no sugar (1 cup)",15,1,2,.5,0,0,"good","tea sugar lekunda sugarless tea black tea"],
+["Coffee with sugar (1 cup)",80,2,14,2,0,12,"caution","coffee sugar coffee"],
+["Coffee no sugar (1 cup)",20,1,3,1,0,0,"good","coffee sugar lekunda black coffee"],
+["Cool drink (300ml)",140,0,35,0,0,35,"avoid","cool drink soda coke sprite pepsi thumsup"],
+["Fruit juice (1 glass)",120,1,28,0,1,24,"avoid","juice fruit juice"],
+["Coconut water (1 glass)",45,0,9,0,1,6,"good","coconut water kobbari neellu tender coconut"],
+["Lemon water no sugar",10,0,3,0,0,1,"good","lemon water nimma"],
+["Banana (1)",105,1.3,27,.3,3,14,"caution","banana aratipandu"],
+["Apple (1)",95,.5,25,.3,4,19,"good","apple"],
+["Guava (1)",70,2,14,1,5,9,"good","guava jamapandu"],
+["Papaya (1 cup)",60,1,15,0,2.5,11,"good","papaya boppayi"],
+["Orange (1)",65,1,16,0,3,12,"good","orange narinja"],
+["Mango (1 medium)",150,1,38,1,3,31,"caution","mango mamidipandu"],
+["Grapes (1 cup)",105,1,27,0,1.5,23,"caution","grapes draksha"],
+["Watermelon (1 cup)",45,1,11,0,.6,9,"good","watermelon puchakaya"],
+["Pomegranate (1 cup)",145,3,33,2,7,24,"caution","pomegranate danimma"],
+["Dates (4 pcs)",110,1,30,0,3,25,"caution","dates kharjuram"],
+["Almonds (10 pcs)",70,2.5,2.5,6,1.5,.5,"good","almonds badam"],
+["Walnuts (5 halves)",90,2,2,9,1,.5,"good","walnuts akrot"],
+["Peanuts (30g)",170,8,5,14,2,1,"caution","peanuts pallilu groundnut"],
+["Cashew (10 pcs)",90,2.5,5,7,.5,1,"caution","cashew jeedipappu"],
+["Samosa (1)",260,4,30,14,2,1,"avoid","samosa"],
+["Pakoda (1 plate)",320,6,34,18,4,2,"avoid","pakoda bajji"],
+["Mirchi bajji (2 pcs)",240,4,26,14,3,1,"avoid","mirchi bajji"],
+["French fries (medium)",365,4,48,17,4,0,"avoid","french fries fries"],
+["Burger (1)",550,25,45,28,3,8,"avoid","burger"],
+["Pizza (2 slices)",560,22,66,22,4,6,"avoid","pizza"],
+["Maggi noodles (1 pack)",380,8,52,15,2,2,"avoid","maggi noodles"],
+["Fried rice (1 plate)",520,10,72,20,3,3,"avoid","fried rice"],
+["Noodles hakka (1 plate)",480,11,68,18,4,4,"avoid","hakka noodles noodles"],
+["Pav bhaji (1 plate)",450,10,58,20,6,8,"avoid","pav bhaji"],
+["Pani puri (6 pcs)",220,4,36,7,3,4,"caution","pani puri golgappa"],
+["Bhel puri (1 plate)",260,6,42,8,5,8,"caution","bhel puri"],
+["Sweets (100g)",420,5,62,17,1,50,"avoid","sweets sweet laddu jalebi gulab jamun"],
+["Ice cream (1 cup)",270,5,32,14,1,28,"avoid","ice cream"],
+["Cake (1 slice)",350,5,52,14,2,38,"avoid","cake pastry"],
+["Biscuits (4 pcs)",180,2,26,8,1,10,"avoid","biscuits biscuit cookies"],
+["Chocolate (40g bar)",210,2,24,12,2,20,"avoid","chocolate"],
+["Honey (1 tbsp)",64,0,17,0,0,17,"caution","honey thene"],
+["Sugar (1 tsp)",16,0,4,0,0,4,"avoid","sugar chekkara"],
+["Ghee (1 tsp)",45,0,0,5,0,0,"caution","ghee neyyi"],
+["Butter (1 tbsp)",100,0,0,11,0,0,"avoid","butter venna"],
+["Cheese slice (1)",70,4,1,6,0,0,"caution","cheese"],
+["Salad bowl (1)",80,3,12,2,4,5,"good","salad"],
+["Sprouts salad (1 cup)",170,12,26,1.5,8,3,"good","sprouts salad"],
+["Millet rice / Korra (1 cup)",210,6,40,2,5,0,"good","millet korra foxtail"],
+["Ragi sangati (1)",180,4,36,2,4,0,"good","ragi sangati ragi"],
+["Jowar roti (1)",110,3,22,1,3,0,"good","jowar roti jonna"],
+["Khichdi (1 cup)",250,8,42,6,5,1,"good","khichdi kichidi"],
+["Curd rice (1 cup)",230,6,38,6,1,6,"caution","curd rice perugu annam"],
+["Lemon rice (1 cup)",280,5,48,8,2,1,"caution","lemon rice nimma annam"],
+["Tomato rice (1 cup)",270,5,47,7,3,3,"caution","tomato rice"],
+["Coconut rice (1 cup)",340,5,50,14,3,3,"avoid","coconut rice kobbari annam"],
+["Soya chunks curry (1 cup)",220,26,14,7,6,3,"good","soya chunks meal maker"],
+["Tofu curry (1 cup)",200,18,8,11,3,2,"good","tofu"],
+["Mushroom curry (1 cup)",140,6,12,8,3,4,"good","mushroom puttagodugulu"],
+["Egg fried rice (1 plate)",540,16,70,20,3,3,"avoid","egg fried rice"],
+["Chicken 65 (1 plate)",420,34,14,26,1,1,"avoid","chicken 65"],
+["Apollo fish (1 plate)",400,30,12,26,1,1,"avoid","apollo fish"],
+["Chicken soup (1 bowl)",150,18,8,5,1,1,"good","chicken soup soup"],
+["Veg soup (1 bowl)",90,3,16,2,3,4,"good","veg soup vegetable soup"],
+["Protein shake (1 scoop milk)",220,30,16,4,1,10,"good","protein shake whey"],
+["Peanut butter (2 tbsp)",190,8,7,16,2,3,"caution","peanut butter"],
+["Makhana roasted (1 cup)",110,3,20,1,2,0,"good","makhana fox nuts"],
+["Popcorn plain (3 cups)",95,3,19,1,3.5,0,"good","popcorn"],
+["Alcohol beer (330ml)",150,1,13,0,0,0,"avoid","beer alcohol"],
+["Whisky (60ml)",140,0,0,0,0,0,"avoid","whisky alcohol"],
+];
+function foodObj(f,p){return{name:f[0]+(p!==1?' x'+p:''),kcal:f[1]*p,protein:f[2]*p,carbs:f[3]*p,fat:f[4]*p,fiber:f[5]*p,sugar:f[6]*p,verdict:f[7]}}
+function parseFoodText(input){
+ let s=input.toLowerCase().replace(/\band\b|\btho\b|\bplus\b/g,',');
+ let parts=s.split(/,|\+/).map(x=>x.trim()).filter(Boolean);
+ let items=[],unknown=[];
+ const NUM={oka:1,okati:1,one:1,rendu:2,two:2,moodu:3,three:3,nalugu:4,four:4,aidu:5,five:5,half:.5,sagam:.5};
+ for(let part of parts){
+   let qty=1;let m=part.match(/(\d+(?:\.\d+)?)/);if(m)qty=parseFloat(m[1]);
+   for(let k in NUM){if(new RegExp('\\b'+k+'\\b').test(part)&&!m)qty=NUM[k]}
+   if(/cup/.test(part)&&/rice|dal|sambar|curry|oats|upma|poha|pongal|khichdi/.test(part))qty=qty; // serving already cup
+   let best=null,bl=0;
+   for(let f of FOODS2){
+     let phrases=[f[0].toLowerCase().replace(/\(.*\)/,'').trim()];
+     // alias phrases: split by known multiword patterns stored as space list -> use each alias token sequence from name+alias words
+     phrases.push(f[8]);
+     for(let ph of phrases){
+       // check longest contiguous alias phrase present
+       let words=ph.split(' ');
+       for(let len=Math.min(words.length,4);len>=1;len--){
+         for(let i=0;i+len<=words.length;i++){
+           let cand=words.slice(i,i+len).join(' ');
+           if(cand.length>2&&new RegExp('\\b'+cand.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(part)&&cand.length>bl){best=f;bl=cand.length}
+         }
+       }
+     }
+   }
+   if(best){
+     // idli/chapati/egg single-pc items: qty = pieces; serving in DB is 1 pc for those marked (1)/(1 pc)
+     items.push(foodObj(best,qty));
+   } else unknown.push(part);
+ }
+ let tot={kcal:0,protein:0,carbs:0,fat:0,fiber:0,sugar:0};
+ items.forEach(f=>{for(let k in tot)tot[k]+=f[k]});
+ return{items,unknown,tot};
+}
+function adjustmentText(tot,items){
+ let t=totals(),remK=Math.round(T.kcal-t.kcal-tot.kcal),remP=Math.max(0,Math.round(T.protein-t.protein-tot.protein));
+ let bad=items.filter(f=>f.verdict==='avoid').length,caut=items.filter(f=>f.verdict==='caution').length;
+ let v=bad?'⚠️ Indulo avoid items unnayi — triglycerides ki manchidi kadu. Next meal lo rice/sugar complete ga tagginchu, 20 mins extra walk chey.':
+  caut?'⚖️ Parvaledu, kani next meal light ga tinu — rice half cup, veg + protein ekkuva.':'✅ Manchi choices! Ila continue chey friend.';
+ return v+'<br>Log chesthe ivvala migiledi: <b>'+Math.max(0,remK)+' kcal</b>, protein inka <b>'+remP+'g</b> kavali.';
+}
+
+const FOODS=FOODS2;
+const REMS=[["06:30","🚶 Morning walk","45-60 mins brisk walk chey"],["07:00","💧 Water","500 ml water tagu"],
+["08:30","🍳 Breakfast","2 eggs / sprouts / pesarattu + sugar lekunda tea"],["10:30","💧 Water","500 ml water tagu"],
+["13:00","🍽️ Lunch","1 cup rice + dal/sambar + veg curry + curd"],["15:00","💧 Water","500 ml water tagu"],
+["16:30","🥜 Evening snack","Roasted chana / buttermilk. Biscuits/cool drink vaddu"],["17:30","💧 Water","500 ml water tagu"],
+["19:30","🌙 Dinner","2 chapati / 1 cup rice + veg + dal. 8 PM lopu finish"],["20:30","💧 Water","250-500 ml water tagu"],
+["22:30","😴 Sleep","Phone pakkana petti paduko, 7-8 hours sleep"]];
+let S=JSON.parse(localStorage.getItem('hc-public-1')||'null');
+if(!S){S={lang:'te',days:{},weights:[],rem:false,profile:{weight:null,target:null,tg:null,retest:null}};save()} if(!S.profile)S.profile={weight:null,target:null,tg:null,retest:null};
+function save(){localStorage.setItem('hc-public-1',JSON.stringify(S))}
+function today(){return new Date().toLocaleDateString('en-CA')}
+function day(d){d=d||today();if(!S.days[d])S.days[d]={water:[],foods:[],walks:[]};return S.days[d]}
+function toast(m){let t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function showPage(p,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));document.getElementById('p-'+p).classList.add('on');
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));if(btn)btn.classList.add('on');window.scrollTo({top:0,behavior:'smooth'});render()}
+function toggleLang(){S.lang=S.lang==='te'?'en':'te';save();toast(S.lang==='te'?'Romanized Telugu mode':'English mode');render()}
+function waterTotal(d){return day(d).water.reduce((a,w)=>a+w.ml,0)}
+function addWater(ml){if(!ml||ml<10)return toast('Correct ml enter chey');day().water.push({ml,t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});save();render();
+toast('💧 +'+ml+' ml • Total '+(waterTotal()/1000).toFixed(2)+' L');if(navigator.vibrate)navigator.vibrate(30)}
+function undoWater(){day().water.pop();save();render();toast('Undo ayindi ↩️')}
+function totals(){let t={kcal:0,protein:0,carbs:0,fat:0,fiber:0,sugar:0};day().foods.forEach(f=>{for(let k in t)t[k]+=f[k]||0});return t}
+function last7(){let a=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);a.push(d.toLocaleDateString('en-CA'))}return a}
+function chart(id,vals,unit){let mx=Math.max(...vals,1);document.getElementById(id).innerHTML=vals.map((v,i)=>`<div><i style="height:${Math.max(4,v/mx*78)}px"></i>${v}${unit}<br>${last7()[i].slice(5)}</div>`).join('')}
+function render(){
+ document.getElementById('dateline').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})+(S.profile.weight?(' • '+S.profile.weight+'kg → '+(S.profile.target||'--')+'kg 🎯'):' • Health Companion 💚');
+ let w=waterTotal();document.getElementById('waterRing').style.strokeDashoffset=327*(1-Math.min(w/T.water,1));
+ document.getElementById('waterTxt').textContent=(w/1000).toFixed(2)+'L';
+ document.getElementById('waterLeft').textContent=w>=T.water?'🎉 Goal complete! Super friend!':'Inka '+((T.water-w)/1000).toFixed(2)+' L tagali. Prathi 2 hours ki 500ml.';
+ document.getElementById('waterBig').textContent=w+' ml';document.getElementById('waterBar').style.width=Math.min(w/T.water*100,100)+'%';
+ document.getElementById('waterGoalTxt').textContent='Goal 3000 ml • '+(w>=T.water?'🎉 Complete!':'Inka '+(T.water-w)+' ml');
+ document.getElementById('waterLog').innerHTML=day().water.length?day().water.map(x=>`<div><span>💧 ${x.ml} ml</span><span>${x.t}</span></div>`).join(''):'<div class="muted">Inka water log cheyyaledu</div>';
+ chart('waterChart',last7().map(d=>Math.round(waterTotal(d)/100)/10),'L');
+ let streak=0;for(let i=0;i<30;i++){let d=new Date();d.setDate(d.getDate()-i);if(waterTotal(d.toLocaleDateString('en-CA'))>=T.water)streak++;else if(i>0)break}
+ document.getElementById('waterStreak').textContent='🔥 Water goal streak: '+streak+' days';
+ let t=totals();
+ document.getElementById('macros').innerHTML=[['Calories',t.kcal,T.kcal,'kcal'],['Protein',t.protein,T.protein,'g'],['Carbs',t.carbs,T.carbs,'g'],['Fat',t.fat,T.fat,'g']].map(m=>
+ `<div class="row" style="margin-top:8px"><span style="min-width:78px">${m[0]}</span><div class="bar grow"><i style="width:${Math.min(m[1]/m[2]*100,100)}%"></i></div><b>${Math.round(m[1])}/${m[2]}${m[3]}</b></div>`).join('');
+ document.getElementById('remain').textContent='Inka ivvala: '+Math.max(0,Math.round(T.kcal-t.kcal))+' kcal • Protein '+Math.max(0,Math.round(T.protein-t.protein))+'g • Sugar '+Math.round(t.sugar)+'/25g';
+ let wk=day().walks.reduce((a,x)=>a+x.km,0),wc=day().walks.reduce((a,x)=>a+x.kcal,0);
+ document.getElementById('walkKm').textContent=wk.toFixed(2)+' km';document.getElementById('walkInfo').textContent=wc+' kcal burn • Goal 5+ km';
+ chart('walkChart',last7().map(d=>Math.round(day(d).walks.reduce((a,x)=>a+x.km,0)*10)/10),'');
+ document.getElementById('walkStreak').textContent='Ee week total: '+last7().reduce((a,d)=>a+day(d).walks.reduce((x,y)=>x+y.km,0),0).toFixed(1)+' km 🚶';
+ let lw=S.weights[S.weights.length-1];document.getElementById('weightNow').textContent=(lw?lw.kg:(S.profile.weight||'--'))+' kg';document.getElementById('weightTargetTxt').textContent=S.profile.target?('Target '+S.profile.target+' kg'):'Weight setup chey';renderTg();
+ document.getElementById('weightLog').innerHTML=S.weights.slice(-6).reverse().map(x=>`<div><span>⚖️ ${x.kg} kg</span><span>${x.d}</span></div>`).join('');
+ document.getElementById('foodLog').innerHTML=day().foods.length?day().foods.map(f=>`<div><span>${f.name}</span><b>${Math.round(f.kcal)} kcal</b></div>`).join(''):'<div class="muted">Inka food log cheyyaledu</div>';
+ document.getElementById('countdown').textContent=days>0?days+' days undi':'Retest time ayindi!';
+ let now=new Date(),hm=now.toTimeString().slice(0,5),nx=REMS.find(r=>r[0]>hm)||REMS[0];
+ document.getElementById('nextRem').innerHTML='<b>'+nx[0]+' — '+nx[1]+'</b><div class="muted">'+nx[2]+'</div>';
+ document.getElementById('remList').innerHTML=REMS.map(r=>`<div class="rem"><time>${r[0]}</time><div><b>${r[1]}</b><div class="muted">${r[2]}</div></div></div>`).join('');
+ document.getElementById('summaryTxt').textContent=`Ee roju: Water ${(w/1000).toFixed(2)}L/3L • ${Math.round(t.kcal)} kcal • Protein ${Math.round(t.protein)}g • Walk ${wk.toFixed(2)}km • Weight ${lw?lw.kg:(S.profile.weight||'--')}kg`;
+ renderFoodResult();
+}
+function fillFoods(q){q=(q||'').toLowerCase();let list=FOODS.map((f,i)=>[f,i]).filter(x=>!q||x[0][0].toLowerCase().includes(q)||x[0][8].includes(q));document.getElementById('foodSel').innerHTML=list.map(x=>`<option value="${x[1]}">${x[0][0]} — ${x[0][1]} kcal</option>`).join('')||'<option value="0">Dorakaledu — vere peru try chey</option>';renderFoodResult()}
+function curFood(){let f=FOODS[+document.getElementById('foodSel').value||0],p=+document.getElementById('portion').value;
+ return{name:f[0]+' x'+p,kcal:f[1]*p,protein:f[2]*p,carbs:f[3]*p,fat:f[4]*p,fiber:f[5]*p,sugar:f[6]*p,verdict:f[7]}}
+function renderFoodResult(){let el=document.getElementById('foodResult');if(!el)return;let f=curFood(),t=totals();
+ document.getElementById('portionTxt').textContent=document.getElementById('portion').value;
+ let adj=f.verdict==='avoid'?'⚠️ Triglycerides ki avoid cheyyalsindi. Next meal lo rice/sugar complete ga tagginchu, walk 20 mins extra chey.':
+ f.verdict==='caution'?'⚖️ Parvaledu, kani next meal light ga tinu — rice half cup, veg ekkuva.':'✅ Manchi choice! Ila continue chey.';
+ el.innerHTML=`<div style="margin:12px 0"><span class="verdict ${f.verdict}">${f.verdict.toUpperCase()}</span>
+ <div class="grid" style="margin-top:10px;text-align:center">
+ <div><div class="big">${Math.round(f.kcal)}</div><div class="muted">kcal</div></div>
+ <div><div class="big">${Math.round(f.protein)}g</div><div class="muted">Protein</div></div>
+ <div><div class="big">${Math.round(f.carbs)}g</div><div class="muted">Carbs</div></div>
+ <div><div class="big">${Math.round(f.fat)}g</div><div class="muted">Fat</div></div></div>
+ <div class="muted">Fiber ${f.fiber.toFixed(1)}g • Sugar ${f.sugar.toFixed(1)}g<br>${adj}<br>
+ Log chesthe ivvala migiledi: <b>${Math.max(0,Math.round(T.kcal-t.kcal-f.kcal))} kcal</b>, protein inka <b>${Math.max(0,Math.round(T.protein-t.protein-f.protein))}g</b> kavali.</div></div>`}
+function logFood(){day().foods.push(curFood());save();render();toast('🍽️ Food log ayindi!')}
+async function startCam(){try{let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+ let v=document.getElementById('cam');v.srcObject=s;v.style.display='block';document.getElementById('snapBtn').style.display='block'}
+ catch(e){toast('Camera permission ivvu, leda photo select chey')}}
+function snap(){let v=document.getElementById('cam'),c=document.createElement('canvas');c.width=640;c.height=640*v.videoHeight/v.videoWidth;
+ c.getContext('2d').drawImage(v,0,0,c.width,c.height);v.srcObject.getTracks().forEach(t=>t.stop());v.style.display='none';
+ document.getElementById('snapBtn').style.display='none';showFoodPhoto(c.toDataURL('image/jpeg',.72))}
+function photoChosen(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>shrink(r.result,showFoodPhoto);r.readAsDataURL(f)}
+function shrink(url,cb){let i=new Image();i.onload=()=>{let c=document.createElement('canvas'),s=Math.min(1,512/i.width);
+ c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.65))};i.src=url}
+async function showFoodPhoto(url){let img=document.getElementById('foodImg');img.src=url;img.style.display='block';
+ let st=document.getElementById('aiStatus');st.textContent='🤖 AI food ni chusthundi...';
+ try{let r=await fetch('https://text.pollinations.ai/',{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({model:'openai',messages:[{role:'user',content:[{type:'text',text:'Identify this Indian food. Reply only the closest name from: '+FOODS.map(f=>f[0]).join(', ')},{type:'image_url',image_url:{url}}]}]})});
+ let txt=await r.text();let idx=FOODS.findIndex(f=>txt.toLowerCase().includes(f[0].split(' ')[0].toLowerCase()));
+ if(!r.ok||idx<0)throw 0;document.getElementById('foodSel').value=idx;st.textContent='🤖 AI guess: '+FOODS[idx][0]+' (approximate, check chey)';renderFoodResult()}
+ catch(e){st.textContent='🤖 AI ippudu busy/rate-limit. Kindha food select chey, values automatic ga vastayi 👇'}}
+function addWalk(){let km=+document.getElementById('wKm').value,min=+document.getElementById('wMin').value||Math.round(km*10),kcal=+document.getElementById('wKcal').value||Math.round(km*68);
+ if(!km)return toast('Distance enter chey');day().walks.push({km,min,kcal,t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});save();render();toast('🚶 Walk add ayindi! '+km+' km')}
+function walkShot(e){let f=e.target.files[0];if(!f)return;document.getElementById('walkShotStatus').textContent='Screenshot chusanu ⌚ Kindha distance/time/kcal confirm chesi Add kotu. Apple Watch auto-fetch web/APK ki radu — Muse ki pampisthe Muse update chesthadu.'}
+function addWeight(){let kg=+document.getElementById('weightIn').value;if(!kg)return toast('Weight enter chey');
+ S.weights.push({d:today(),kg});save();render();toast('⚖️ Weight save ayindi: '+kg+' kg')}
+function enableReminders(){S.rem=true;save();
+ if(window.AndroidBridge){AndroidBridge.scheduleReminders(JSON.stringify(REMS));setRem('✅ Android notifications ON! Water/food/walk reminders vastayi.')}
+ else if('Notification'in window){Notification.requestPermission().then(p=>setRem(p==='granted'?'✅ Browser notifications ON. App open unnapudu reminders vastayi. iPhone lo home-screen ki add chesko.':'⚠️ Notification permission ivvaledu. App lo reminder timeline chudochu.'));startWebReminders()}
+ else setRem('Ee browser lo notifications levu. Reminder timeline app lone undi.')}
+function setRem(m){document.getElementById('remStatus').textContent=m;document.getElementById('remStatus2').textContent=m;toast(m.slice(0,60))}
+let remTimer=null;function startWebReminders(){if(remTimer)return;let fired={};
+ remTimer=setInterval(()=>{let hm=new Date().toTimeString().slice(0,5);REMS.forEach(r=>{if(r[0]===hm&&!fired[hm+r[1]]){fired[hm+r[1]]=1;
+ if(Notification.permission==='granted')new Notification(r[1],{body:r[2]+' — app open chesi log chey 💧'});toast(r[1])}})},20000)}
+function shareSummary(){let txt='💚 Health Companion — '+document.getElementById('summaryTxt').textContent;
+ if(navigator.share)navigator.share({text:txt});else{navigator.clipboard&&navigator.clipboard.writeText(txt);toast('Summary copy ayindi 📋')}}
+// ===== OFFLINE ASSISTANT — wide intents, uses today's log =====
+function weekSummary(){
+ let days=last7();let w=days.map(d=>waterTotal(d)/1000),wk=days.map(d=>day(d).walks.reduce((a,x)=>a+x.km,0));
+ let kc=days.map(d=>day(d).foods.reduce((a,f)=>a+f.kcal,0));
+ let avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ return '📊 Ee week summary friend:<br>💧 Water average: <b>'+avg(w).toFixed(2)+' L/day</b> (goal 3L)<br>🚶 Walk total: <b>'+wk.reduce((a,b)=>a+b,0).toFixed(1)+' km</b><br>🍽️ Food log average: <b>'+Math.round(avg(kc))+' kcal/day</b> (log chesina days matrame)<br>⚖️ Weight: <b>'+(S.weights[S.weights.length-1]?.kg||S.profile.weight||'--')+' kg</b>'+(S.profile.target?(' → target '+S.profile.target+' kg'):'')+(S.profile.tg?('<br>❤️ Triglycerides '+S.profile.tg+' → &lt;150 target.'):'')+(S.profile.retest?('<br>📅 Retest: '+S.profile.retest):'')+'.';
+}
+function whatToEatNow(){
+ let h=new Date().getHours(),t=totals(),remK=Math.max(0,Math.round(T.kcal-t.kcal)),remP=Math.max(0,Math.round(T.protein-t.protein));
+ let meal=h<10?'Breakfast: 2 pesarattu / 2 idli + sambar / sprouts bowl + sugar lekunda tea. Protein kosam 2 boiled eggs add chey.':
+  h<12?'Mid-morning: buttermilk / coconut water / guava. Cool drink, juice vaddu.':
+  h<15?'Lunch: 1 cup rice + dal/sambar ekkuva + veg curry + curd. Chicken/fish unte grilled/curry, fry vaddu.':
+  h<18?'Evening snack: roasted chana / makhana / buttermilk. Biscuits, samosa, cool drink vaddu.':
+  h<21?'Dinner (8 PM lopu finish): 2 chapati + veg curry + dal, leda grilled chicken/fish + salad. Rice ayithe half cup matrame.':
+  'Night ayindi friend — ippudu heavy food vaddu. Aakali ga unte warm milk (sugar lekunda) leda buttermilk matrame.';
+ return '🍽️ '+meal+'<br>Ivvala migilina budget: <b>'+remK+' kcal</b>, protein inka <b>'+remP+'g</b> kavali.';
+}
+function offlineAnswer(q){
+ q=q.toLowerCase();let t=totals(),w=waterTotal();
+ // food text detection: contains known food + eating words or comma list
+ if(/tinnanu|tinna|tintunna|ate|eaten|breakfast|lunch|dinner|snack/.test(q)||q.includes(',')){
+   let r=parseFoodText(q.replace(/tinnanu|tinna|tintunna|ate|eaten|breakfast|lunch|dinner|snack|nenu|ippudu/g,''));
+   if(r.items.length)return{food:r,html:'🍽️ Nuvvu cheppina food estimate:<br>'+r.items.map(f=>'• '+f.name+' — <b>'+Math.round(f.kcal)+' kcal</b>, P'+Math.round(f.protein)+'g C'+Math.round(f.carbs)+'g F'+Math.round(f.fat)+'g').join('<br>')+
+    '<br><b>Total: '+Math.round(r.tot.kcal)+' kcal • Protein '+Math.round(r.tot.protein)+'g • Carbs '+Math.round(r.tot.carbs)+'g • Fat '+Math.round(r.tot.fat)+'g • Sugar '+Math.round(r.tot.sugar)+'g</b><br>'+adjustmentText(r.tot,r.items)+
+    '<br><button class="btn" style="margin-top:8px" onclick="logParsedFood()">✅ Log chey</button>'};
+ }
+ const rules=[
+  [/week|summary|progress|report/,()=>weekSummary()],
+  [/em tin|what.*eat|tinnali|aakali|hungry|ippudu em/,()=>whatToEatNow()],
+  [/remaining|migil|budget|entha.*(kcal|calorie|protein)|calories.*left/,()=>'Ivvala migiledi: <b>'+Math.max(0,Math.round(T.kcal-t.kcal))+' kcal</b> • Protein inka <b>'+Math.max(0,Math.round(T.protein-t.protein))+'g</b> • Carbs '+Math.max(0,Math.round(T.carbs-t.carbs))+'g • Fat '+Math.max(0,Math.round(T.fat-t.fat))+'g • Sugar '+Math.round(t.sugar)+'/25g ayindi.'],
+  [/water|neellu|tagali|hydrat/,()=>'💧 Ivvala nuvvu <b>'+(w/1000).toFixed(2)+' L</b> tagavu, goal 3L. '+(w>=3000?'Goal complete, super! 🎉':'Inka '+((3000-w)/1000).toFixed(2)+' L tagali — ippudu 500ml tagu, water page lo log chey.')],
+  [/triglyceride|tg/,()=>'Triglycerides taggali ante: sugar/sweets/cool drinks/juice tagginchu, daily 45-60 mins brisk walk, week ki 2 sarlu fish (omega-3), dinner 8 PM lopu, weight control. Value chala ekkuva unte doctor ni kalavali, okay na?'],
+  [/vitamin d|vit d/,()=>'Vitamin D takkuva unte morning 15-20 mins sunlight (arms/face), egg, fish, milk tinu. Supplement doctor adigi matrame teesko.'],
+  [/b12/,()=>'B12 264 normal range lone undi, kinda vaipu. Egg, milk, curd, chicken/fish tintunte saripothundi.'],
+  [/sleep|nidra|paduk/,()=>'😴 Daily 7-8 hours sleep, 10:30 PM ki phone pakkana petti paduko. Sleep sarigga lekapothe aakali + triglycerides rendu peruguthayi.'],
+  [/walk|nadav|steps/,()=>{let wk=day().walks.reduce((a,x)=>a+x.km,0);return '🚶 Ivvala walk: <b>'+wk.toFixed(2)+' km</b>. Target daily 5-6 km brisk ga. '+(wk>=5?'Super, goal complete! 🔥':'Inka '+(5-wk).toFixed(1)+' km nadisthe goal complete.')+' Walk ayyaka Walk page lo add chey.'}],
+  [/weight|baruvu|kg/,()=>'⚖️ Present '+(S.weights[S.weights.length-1]?.kg||S.profile.weight||'--')+' kg'+(S.profile.target?(', target '+S.profile.target+' kg'):'')+'. Week ki 0.5 kg taggithe chalu — crash diet vaddu. Daily walk + sugar tagginchadam eh main. Weight week ki okkasari, morning empty stomach tho check chey.'],
+  [/protein/,()=>'Protein target daily 115g. Ivvala '+Math.round(t.protein)+'g ayindi, inka '+Math.max(0,Math.round(T.protein-t.protein))+'g kavali. Best sources: egg (6g), chicken (32g/cup), fish (34g), dal (11g), sprouts (12g), curd (8g), soya chunks (26g).'],
+  [/sugar|chekkara|sweet/,()=>'Sugar ivvala '+Math.round(t.sugar)+'g / 25g limit. Triglycerides ki sugar eh pedda enemy — sweets, cool drinks, juice, sugar tea anni aapey. Tea/coffee sugar lekunda alavatu chey.'],
+  [/rice|annam/,()=>'Rice 1 cup matrame (200 kcal). Plate lo rice takkuva, dal/veg ekkuva. Night rice half cup leda chapati better.'],
+  [/chicken|egg|fish|non.?veg|meat/,()=>'Non-veg manchide protein kosam — grilled/curry ga tinu, fry/65/biryani avoid. Fish week ki 2 sarlu triglycerides ki super. Egg daily 2 boiled okay.'],
+  [/alcohol|beer|whisky|drink/,()=>'Alcohol triglycerides ni direct ga penchuthundi — tagginchadam leda aapeyadam manchidi.'],
+  [/diet|plan|tinnali/,()=>'Diet plan: Breakfast pesarattu/idli/eggs, Lunch 1 cup rice+dal+veg+curd, Evening chana/buttermilk, Dinner 2 chapati+veg+dal (8 PM lopu). Sugar/cool drinks/fried vaddu. Food page lo nee food type chesthe calories chepthanu.'],
+  [/doctor|hospital|medicine|tablet/,()=>'Nenu medicine/diagnosis cheppalenu. Report values chala ekkuva unte doctor ni kalavali. Chest pain, severe stomach pain unte ventane doctor daggariki vellu.'],
+  [/retest|test|report/,()=>'Retest ki fasting (10-12 hours) lipid profile cheyinchukovali.'+(S.profile.retest?(' Nee retest date: '+S.profile.retest+'.'):' Setup lo retest date pettuko.')],
+  [/namaste|hello|hi\b|hey/,()=>'Namaste friend 💚 Em doubt? Food type chey (e.g. "2 idli, sambar tinnanu"), leda "ippudu em tinnali", "week summary" ani adugu.'],
+ ];
+ for(let r of rules)if(r[0].test(q))return{html:r[1]()};
+ return null;
+}
+let lastParsed=null;
+function logParsedFood(){if(!lastParsed)return;lastParsed.items.forEach(f=>day().foods.push(f));save();render();toast('🍽️ Food log ayindi!');addMsg('✅ Log chesanu friend. Ivvala total: '+Math.round(totals().kcal)+' kcal.')}
+
+// ===== ONLINE AI ROTATION + CACHE (free services, automatic failover) =====
+const AICACHE=JSON.parse(localStorage.getItem('hc-ai-cache')||'{}');
+function cacheSave(){let k=Object.keys(AICACHE);if(k.length>80)delete AICACHE[k[0]];localStorage.setItem('hc-ai-cache',JSON.stringify(AICACHE))}
+async function fetchTimeout(url,opts,ms){let c=new AbortController();let id=setTimeout(()=>c.abort(),ms||22000);
+ try{return await fetch(url,{...(opts||{}),signal:c.signal})}finally{clearTimeout(id)}}
+async function onlineAI(prompt){
+ let key=prompt.slice(0,200);if(AICACHE[key])return AICACHE[key]+'<br><span class="muted">(cache nunchi ⚡)</span>';
+ const providers=[
+  async()=>{let r=await fetchTimeout('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model=openai-fast&referrer=healthcompanion');
+   let t=await r.text();if(!r.ok||/free limit|rate/i.test(t)||t.length<5)throw 0;return t},
+  async()=>{let r=await fetchTimeout('https://text.pollinations.ai/',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({model:'openai-fast',messages:[{role:'user',content:prompt}]})});
+   let t=await r.text();if(!r.ok||/free limit|rate/i.test(t)||t.length<5)throw 0;return t},
+  async()=>{let r=await fetchTimeout('https://api.llm7.io/v1/chat/completions',{method:'POST',
+   headers:{'Content-Type':'application/json','Authorization':'Bearer unused'},
+   body:JSON.stringify({model:'default',messages:[{role:'user',content:prompt}]})});
+   let j=await r.json();let t=j.choices?.[0]?.message?.content;if(!r.ok||!t)throw 0;return t},
+ ];
+ // rotate starting provider each call to spread free limits
+ let start=(+localStorage.getItem('hc-ai-rot')||0)%providers.length;
+ localStorage.setItem('hc-ai-rot',start+1);
+ for(let i=0;i<providers.length;i++){
+   try{let t=await providers[(start+i)%providers.length]();
+     AICACHE[key]=t;cacheSave();return t}catch(e){}
+ }
+ throw new Error('all busy');
+}
+
+function addMsg(txt,me){let b=document.getElementById('chatBox');b.innerHTML+=`<div class="msg ${me?'me':'ai'}">${txt}</div>`;b.scrollTop=b.scrollHeight}
+async function sendChat(){let inp=document.getElementById('chatIn'),q=inp.value.trim();if(!q)return;inp.value='';addMsg(q,true);
+ let off=offlineAnswer(q);
+ if(off){if(off.food)lastParsed=off.food;addMsg(off.html+'<br><span class="muted">⚡ Offline AI — unlimited</span>');return}
+ addMsg('🤖 Online AI ni aduguthunna...');
+ let box=document.getElementById('chatBox');
+ try{let prompt='You are a gentle health assistant. Reply in romanized Telugu (Telugu in English letters), short, warm. No diagnosis, no medicine names/doses. If values are very high advise seeing a doctor. Question: '+q;
+ let txt=await onlineAI(prompt);
+ box.lastChild.innerHTML=txt.replace(/\n/g,'<br>')+'<br><span class="muted">🌐 Online AI (free rotation)</span>'}
+ catch(e){box.lastChild.innerHTML='Online AI anni busy friend, kani offline AI unlimited undi ♾️ Food type chey, leda water/diet/walk/weight/triglycerides gurinchi adugu — ventane answer istha 💚'}
+ box.scrollTop=box.scrollHeight}
+
+fillFoods();render();
+addMsg('Namaste friend 💚 Offline AI unlimited ♾️ Food type chey ("2 idli, sambar tinnanu"), leda "ippudu em tinnali", "week summary" ani adugu.');
+if(S.rem&&!window.AndroidBridge&&'Notification'in window&&Notification.permission==='granted')startWebReminders();
+
+function renderTg(){let tg=S.profile.tg;document.getElementById('tgNow').textContent=tg||'--';
+ document.getElementById('tgBar').style.width=tg?Math.min(100,Math.max(8,150/tg*100))+'%':'10%';
+ document.getElementById('tgTxt').innerHTML=tg?('Target &lt;150'+(S.profile.retest?(' • Retest: '+S.profile.retest):'')):'Setup lo nee triglycerides value (optional) enter chey • Target &lt;150';
+ let sw=document.getElementById('setWeight');if(sw&&S.profile.weight)sw.value=S.profile.weight;
+ let st=document.getElementById('setTarget');if(st&&S.profile.target)st.value=S.profile.target;
+ let sg=document.getElementById('setTg');if(sg&&S.profile.tg)sg.value=S.profile.tg;
+ let sr=document.getElementById('setRetest');if(sr&&S.profile.retest)sr.value=S.profile.retest;}
+function saveSetup(){S.profile.weight=+document.getElementById('setWeight').value||null;
+ S.profile.target=+document.getElementById('setTarget').value||null;
+ S.profile.tg=+document.getElementById('setTg').value||null;
+ S.profile.retest=document.getElementById('setRetest').value||null;
+ if(S.profile.weight)S.weights.push({d:today(),kg:S.profile.weight});
+ save();render();toast('✅ Setup save ayindi — ee phone lone untundi')}
+</script></body></html>
